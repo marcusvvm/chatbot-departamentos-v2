@@ -1,0 +1,17 @@
+{
+    "compilerOptions": {
+        "target": "es2018",
+        "module": "commonjs",
+        "moduleResolution": "node",
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true,
+        "types": [
+            "node"
+        ]
+        // "outDir": "./dist-tests" - Removed: obsolete compiled output directory
+    },
+    "include": [
+        "lib/**/*.ts"
+    ]
+}
