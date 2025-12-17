@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm'
 import { cn } from "@/lib/utils"
 import { Icons } from "@/components/ui/icons"
 import { ChevronDown } from "lucide-react"
+import { useProgressiveLoading } from "@/hooks/use-progressive-loading"
 
 interface MessageBubbleProps {
     role: "user" | "agent"
@@ -139,3 +140,49 @@ export function TypingBubble() {
         </div>
     )
 }
+
+
+/**
+ * Mensagens de loading progressivo que descrevem o processo RAG
+ * em linguagem natural para usuários leigos
+ */
+const LOADING_MESSAGES = [
+    "Processando sua solicitação...",
+    "Buscando informações nos documentos...",
+    "Analisando o conteúdo encontrado...",
+    "Preparando a resposta..."
+]
+
+/**
+ * Intervalos de tempo (em milissegundos) para cada transição de mensagem
+ * 0s, 4s, 8s, 12s
+ */
+const LOADING_INTERVALS = [0, 4000, 8000, 12000]
+
+/**
+ * Componente de loading com mensagens progressivas
+ * Descreve o processo RAG em linguagem natural para usuários leigos
+ */
+export function ProgressiveLoadingBubble() {
+    const { currentMessage } = useProgressiveLoading({
+        messages: LOADING_MESSAGES,
+        intervals: LOADING_INTERVALS,
+        isActive: true
+    })
+
+    return (
+        <div className="flex flex-col animate-in slide-in-from-bottom-2 duration-300 items-start">
+            <div className="flex items-center gap-2 mb-2 ml-1">
+                <div className="h-6 w-6 rounded-full bg-app-hover border border-app-border flex items-center justify-center">
+                    <Icons.Cpu className="h-3 w-3 text-app-text-muted" />
+                </div>
+                <span className="text-xs font-medium text-app-text-muted">Agente</span>
+            </div>
+            <div className="bg-app-card border border-app-border text-app-text-main max-w-[85%] rounded-2xl px-5 py-4 text-base leading-relaxed flex items-center gap-3">
+                <Icons.Spinner className="h-4 w-4 animate-spin text-blue-400 shrink-0" />
+                <span className="text-sm">{currentMessage}</span>
+            </div>
+        </div>
+    )
+}
+

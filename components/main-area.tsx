@@ -9,7 +9,7 @@ import { ChevronDown, Maximize2, Minimize2, Plus, Square } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import type { Department, ChatMessage } from "@/lib/types"
 import { apiClient } from "@/lib/api-client"
-import { MessageBubble, TypingBubble } from "@/components/message-bubble"
+import { MessageBubble, ProgressiveLoadingBubble } from "@/components/message-bubble"
 
 type Message = {
   id: string
@@ -279,7 +279,7 @@ export function MainArea({ departments, activeDepartment, onChangeDepartment, on
             {messages.map((msg) => (
               <MessageBubble key={msg.id} role={msg.role} content={msg.content} errorDetails={msg.errorDetails} />
             ))}
-            {isGenerating && <TypingBubble />}
+            {isGenerating && <ProgressiveLoadingBubble />}
             <div ref={messagesEndRef} />
           </div>
         </div>
