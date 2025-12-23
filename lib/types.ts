@@ -42,3 +42,82 @@ export interface ChatSession {
   history: ChatMessage[];
   corpusId: string;
 }
+
+// ============================================
+// Configuration Types (API de Configuração Dinâmica)
+// ============================================
+
+/**
+ * Configuração de parâmetros de geração do modelo LLM
+ */
+export interface GenerationConfig {
+  temperature?: number          // 0.0 - 2.0
+  top_p?: number               // 0.0 - 1.0
+  top_k?: number               // 1 - 100
+  max_output_tokens?: number   // 128 - 32768
+  configuracao_extra?: {
+    [key: string]: unknown
+  }
+}
+
+/**
+ * Schema para atualização de configuração de um corpus (PUT request body)
+ * Todos os campos são opcionais - apenas os que forem enviados serão atualizados
+ */
+export interface CorpusConfigUpdate {
+  system_instruction?: string
+  model_name?: string
+  generation_config?: GenerationConfig
+  rag_retrieval_top_k?: number
+  timeout_seconds?: number
+  thinking_budget?: number
+  max_history_length?: number
+}
+
+/**
+ * Configuração completa aplicada a um corpus (response do GET)
+ */
+export interface CorpusConfig {
+  model_name: string
+  system_instruction: string
+  generation_config: GenerationConfig
+  rag_retrieval_top_k: number
+  timeout_seconds: number
+  thinking_budget: number
+  max_history_length: number
+  formatting_rules: string
+  grounding_rules: string
+  safety_settings: Record<string, unknown>
+}
+
+/**
+ * Response do GET /config/corpus/{id}
+ */
+export interface CorpusConfigResponse {
+  corpus_id: string
+  config: CorpusConfig
+  has_custom_config: boolean
+}
+
+/**
+ * Defaults da configuração global
+ */
+export interface GlobalConfigDefaults {
+  model_name: string
+  generation_config: GenerationConfig
+  rag_retrieval_top_k: number
+  timeout_seconds: number
+  thinking_budget: number
+  max_history_length: number
+  default_persona: string
+}
+
+/**
+ * Response do GET /config/global
+ */
+export interface GlobalConfigResponse {
+  defaults: GlobalConfigDefaults
+  formatting_rules: string
+  grounding_rules: string
+}
+

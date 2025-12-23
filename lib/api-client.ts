@@ -1,4 +1,4 @@
-import { Corpus, RagFile, ChatMessage } from './types';
+import { Corpus, RagFile, ChatMessage, GlobalConfigResponse, CorpusConfigResponse, CorpusConfigUpdate } from './types';
 
 class ApiClient {
     constructor() { }
@@ -121,6 +121,48 @@ class ApiClient {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ message, history, corpus_id: corpusId }),
             signal,
+        });
+    }
+
+    // --- Configuration ---
+
+    /**
+     * Obtém a configuração global (defaults e regras fixas)
+     */
+    async getGlobalConfig(): Promise<GlobalConfigResponse> {
+        return this.request<GlobalConfigResponse>('/config/global');
+    }
+
+    /**
+     * Obtém a configuração final de um corpus (merge de global + customizações)
+     * Sempre retorna config válida (nunca 404 - usa global se não tiver customização)
+     */
+    async getCorpusConfig(corpusId: string): Promise<CorpusConfigResponse> {
+        return this.request<CorpusConfigResponse>(`/config/corpus/${corpusId}`);
+    }
+
+    /**
+     * Cria ou atualiza a configuração customizada de um corpus
+     * Todos os campos são opcionais - apenas os enviados serão atualizados
+     */
+    async updateCorpusConfig(
+        corpusId: string,
+        config: CorpusConfigUpdate
+    ): Promise<{ message: string; corpus_id: string }> {
+        return this.request(`/config/corpus/${corpusId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(config),
+        });
+    }
+
+    /**
+     * Remove a configuração customizada do corpus (volta a usar global)
+     * Retorna 404 se corpus não tem configuração customizada
+     */
+    async deleteCorpusConfig(corpusId: string): Promise<{ message: string; corpus_id: string }> {
+        return this.request(`/config/corpus/${corpusId}`, {
+            method: 'DELETE',
         });
     }
 }

@@ -10,6 +10,7 @@ import {
   Search,
   X,
   ChevronRight,
+  ChevronLeft,
   ArrowLeft,
   File,
   FileText,
@@ -22,6 +23,7 @@ import {
   Check,
   Trash,
   Bot,
+  Edit,
 } from "lucide-react"
 
 export { FileText, FileCode, FileImage }
@@ -38,6 +40,7 @@ export const Icons = {
   Search,
   X,
   ChevronRight,
+  ChevronLeft,
   ArrowLeft,
   File,
   FileText,
@@ -50,4 +53,6 @@ export const Icons = {
   Building2,
   Check,
   Trash,
+  Edit,
 }
+

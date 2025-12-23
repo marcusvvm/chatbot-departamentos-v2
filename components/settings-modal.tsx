@@ -8,6 +8,7 @@ import type { RagFile, Department } from "@/lib/types"
 import type { Permissions } from "@/lib/permissions/rules"
 import { FileText, FileCode } from "lucide-react"
 import { apiClient } from "@/lib/api-client"
+import { ConfigView } from "@/components/config/config-view"
 
 interface SettingsModalProps {
     isOpen: boolean
@@ -25,7 +26,7 @@ interface SettingsModalProps {
 }
 
 type SettingsTab = "sources" | "admin" | "account"
-type AdminView = "admin-list" | "departments-list" | "department-detail"
+type AdminView = "admin-list" | "departments-list" | "department-detail" | "department-config"
 
 export function SettingsModal({
     isOpen,
@@ -107,7 +108,9 @@ export function SettingsModal({
         }
 
         if (activeTab === "admin") {
-            if (adminView === "department-detail") {
+            if (adminView === "department-config") {
+                setAdminView("department-detail")
+            } else if (adminView === "department-detail") {
                 setAdminView("departments-list")
                 setSelectedDepartment(null)
             } else if (adminView === "departments-list") {
@@ -943,7 +946,41 @@ export function SettingsModal({
                                             {(draftDepartment.description || "").length}/500 caracteres
                                         </p>
                                     </div>
+
+                                    {/* Botão de Configuração - Apenas para departamentos existentes */}
+                                    {selectedDepartment && (
+                                        <div className="pt-4 border-t border-zinc-800 mt-4">
+                                            <button
+                                                onClick={() => setAdminView("department-config")}
+                                                className="flex items-center gap-3 w-full p-4 rounded-lg border border-blue-500/20 bg-blue-500/5 hover:bg-blue-500/10 transition-all group text-left cursor-pointer"
+                                            >
+                                                <div className="h-10 w-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center shrink-0">
+                                                    <Icons.Settings className="h-5 w-5 text-blue-400" />
+                                                </div>
+                                                <div className="flex-1">
+                                                    <h4 className="text-sm font-medium text-white group-hover:text-blue-400 transition-colors">
+                                                        Configuração do Departamento
+                                                    </h4>
+                                                    <p className="text-xs text-zinc-500 mt-0.5">
+                                                        Personalize temperatura, RAG, persona e outros parâmetros
+                                                    </p>
+                                                </div>
+                                                <Icons.ChevronRight className="h-4 w-4 text-zinc-600 group-hover:text-zinc-300 transition-colors" />
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
+                            </div>
+                        )}
+
+                        {/* DEPARTMENT CONFIG VIEW */}
+                        {activeTab === "admin" && adminView === "department-config" && selectedDepartment && (
+                            <div className="h-full animate-in fade-in slide-in-from-right-4 duration-300">
+                                <ConfigView
+                                    corpusId={selectedDepartment.corpus_id || selectedDepartment.id}
+                                    corpusName={selectedDepartment.name}
+                                    onBack={() => setAdminView("department-detail")}
+                                />
                             </div>
                         )}
 
