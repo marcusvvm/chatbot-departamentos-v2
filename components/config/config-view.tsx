@@ -12,7 +12,7 @@ import { ConfigImportExport } from './config-import-export'
 import { ConfigTestDialog, ConfigTestButton } from './config-test-dialog'
 import { useCorpusConfig } from '@/hooks/use-corpus-config'
 import { useGlobalConfig } from '@/hooks/use-global-config'
-import { CONFIG_LABELS, CONFIG_DESCRIPTIONS, CONFIG_RANGES } from '@/lib/config/constants'
+import { CONFIG_LABELS, CONFIG_DESCRIPTIONS, CONFIG_RANGES, THINKING_LEVELS } from '@/lib/config/constants'
 import { validateConfigUpdate } from '@/lib/config/validators'
 import type { CorpusConfigUpdate, CorpusConfig } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -70,6 +70,7 @@ export function ConfigView({ corpusId, corpusName, onBack }: ConfigViewProps) {
                 : ((config as any).system_instruction || globalConfig?.defaults.default_persona || '')
 
             setFormData({
+                model_name: config.model_name,
                 system_instruction: systemInstruction,
                 generation_config: {
                     temperature: config.generation_config?.temperature,
@@ -79,8 +80,12 @@ export function ConfigView({ corpusId, corpusName, onBack }: ConfigViewProps) {
                 },
                 rag_retrieval_top_k: config.rag_retrieval_top_k,
                 timeout_seconds: config.timeout_seconds,
-                thinking_budget: config.thinking_budget,
                 max_history_length: config.max_history_length,
+                agentic_config: {
+                    thinking_level: config.agentic_config?.thinking_level,
+                    include_thoughts: config.agentic_config?.include_thoughts,
+                    enable_google_search: config.agentic_config?.enable_google_search,
+                },
             })
             setValidationErrors({})
         }
@@ -134,6 +139,15 @@ export function ConfigView({ corpusId, corpusName, onBack }: ConfigViewProps) {
                 ...prev,
                 generation_config: {
                     ...prev.generation_config,
+                    [subField]: value
+                }
+            }))
+        } else if (field.startsWith('agentic_config.')) {
+            const subField = field.split('.')[1]
+            setFormData(prev => ({
+                ...prev,
+                agentic_config: {
+                    ...prev.agentic_config,
                     [subField]: value
                 }
             }))
@@ -321,74 +335,183 @@ export function ConfigView({ corpusId, corpusName, onBack }: ConfigViewProps) {
                     )}
                 </div>
 
-                {/* Parâmetros principais em grid */}
-                <div className="grid grid-cols-2 gap-4">
-                    {/* RAG Top-K */}
-                    <ParameterField
-                        label={CONFIG_LABELS.rag_retrieval_top_k}
-                        description={CONFIG_DESCRIPTIONS.rag_retrieval_top_k}
-                        value={isEditing ? formData.rag_retrieval_top_k : config.rag_retrieval_top_k}
-                        isEditing={isEditing}
-                        range={CONFIG_RANGES.rag_retrieval_top_k}
-                        error={validationErrors.rag_retrieval_top_k}
-                        onChange={(v) => updateFormField('rag_retrieval_top_k', v)}
-                    />
+                {/* Model Name */}
+                <div>
+                    <label className="block text-sm font-medium text-zinc-300 mb-2">
+                        {CONFIG_LABELS.model_name}
+                    </label>
+                    <p className="text-xs text-zinc-500 mb-2">{CONFIG_DESCRIPTIONS.model_name}</p>
+                    {isEditing ? (
+                        <input
+                            type="text"
+                            value={formData.model_name || ''}
+                            onChange={(e) => updateFormField('model_name', e.target.value)}
+                            placeholder="gemini-2.5-pro"
+                            className={cn(
+                                "w-full px-3 py-2 bg-[#1A1A1A] border rounded-lg text-sm text-white",
+                                "border-[#333] focus:border-blue-500"
+                            )}
+                        />
+                    ) : (
+                        <div className="px-3 py-2 bg-[#1A1A1A] border border-[#333] rounded-lg text-sm text-white">
+                            {config.model_name || 'Não definido'}
+                        </div>
+                    )}
+                </div>
 
-                    {/* Max Output Tokens */}
-                    <ParameterField
-                        label={CONFIG_LABELS.max_output_tokens}
-                        description={CONFIG_DESCRIPTIONS.max_output_tokens}
-                        value={isEditing ? formData.generation_config?.max_output_tokens : config.generation_config?.max_output_tokens}
-                        isEditing={isEditing}
-                        range={CONFIG_RANGES.max_output_tokens}
-                        error={validationErrors.max_output_tokens}
-                        onChange={(v) => updateFormField('generation_config.max_output_tokens', v)}
-                    />
+                {/* Parâmetros de Geração do Modelo */}
+                <div className="border-t border-[#333] pt-4 mt-4">
+                    <h4 className="text-sm font-medium text-zinc-400 mb-3">Parâmetros de Geração</h4>
+                    <div className="grid grid-cols-3 gap-4">
+                        {/* Temperature */}
+                        <ParameterField
+                            label={CONFIG_LABELS.temperature}
+                            description={CONFIG_DESCRIPTIONS.temperature}
+                            value={isEditing ? formData.generation_config?.temperature : config.generation_config?.temperature}
+                            isEditing={isEditing}
+                            range={CONFIG_RANGES.temperature}
+                            error={validationErrors.temperature}
+                            onChange={(v) => updateFormField('generation_config.temperature', v)}
+                            isFloat
+                        />
 
-                    {/* Temperature */}
-                    <ParameterField
-                        label={CONFIG_LABELS.temperature}
-                        description={CONFIG_DESCRIPTIONS.temperature}
-                        value={isEditing ? formData.generation_config?.temperature : config.generation_config?.temperature}
-                        isEditing={isEditing}
-                        range={CONFIG_RANGES.temperature}
-                        error={validationErrors.temperature}
-                        onChange={(v) => updateFormField('generation_config.temperature', v)}
-                        isFloat
-                    />
+                        {/* Max Output Tokens */}
+                        <ParameterField
+                            label={CONFIG_LABELS.max_output_tokens}
+                            description={CONFIG_DESCRIPTIONS.max_output_tokens}
+                            value={isEditing ? formData.generation_config?.max_output_tokens : config.generation_config?.max_output_tokens}
+                            isEditing={isEditing}
+                            range={CONFIG_RANGES.max_output_tokens}
+                            error={validationErrors.max_output_tokens}
+                            onChange={(v) => updateFormField('generation_config.max_output_tokens', v)}
+                        />
 
-                    {/* Thinking Budget */}
-                    <ParameterField
-                        label={CONFIG_LABELS.thinking_budget}
-                        description={CONFIG_DESCRIPTIONS.thinking_budget}
-                        value={isEditing ? formData.thinking_budget : config.thinking_budget}
-                        isEditing={isEditing}
-                        range={CONFIG_RANGES.thinking_budget}
-                        error={validationErrors.thinking_budget}
-                        onChange={(v) => updateFormField('thinking_budget', v)}
-                    />
+                        {/* Thinking Level */}
+                        <div>
+                            <label className="block text-sm font-medium text-zinc-300 mb-1">
+                                {CONFIG_LABELS.thinking_level}
+                            </label>
+                            <p className="text-[10px] text-zinc-500 mb-2 line-clamp-2">{CONFIG_DESCRIPTIONS.thinking_level}</p>
+                            {isEditing ? (
+                                <div className="flex gap-2">
+                                    {THINKING_LEVELS.map(level => (
+                                        <label
+                                            key={level.value}
+                                            className={cn(
+                                                "flex-1 px-2 py-1.5 border rounded-lg cursor-pointer transition-colors text-center",
+                                                formData.agentic_config?.thinking_level === level.value
+                                                    ? "border-blue-500 bg-blue-500/10 text-blue-400"
+                                                    : "border-[#333] hover:border-zinc-600 text-zinc-400"
+                                            )}
+                                        >
+                                            <input
+                                                type="radio"
+                                                name="thinking_level"
+                                                value={level.value}
+                                                checked={formData.agentic_config?.thinking_level === level.value}
+                                                onChange={(e) => updateFormField('agentic_config.thinking_level', e.target.value)}
+                                                className="sr-only"
+                                            />
+                                            <span className="text-[10px] font-medium">{level.label}</span>
+                                        </label>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="px-3 py-2 bg-[#1A1A1A] border border-[#333] rounded-lg text-sm text-white">
+                                    {THINKING_LEVELS.find(l => l.value === config.agentic_config?.thinking_level)?.label || 'HIGH (padrão)'}
+                                </div>
+                            )}
+                        </div>
+                    </div>
 
-                    {/* Timeout */}
-                    <ParameterField
-                        label={CONFIG_LABELS.timeout_seconds}
-                        description={CONFIG_DESCRIPTIONS.timeout_seconds}
-                        value={isEditing ? formData.timeout_seconds : config.timeout_seconds}
-                        isEditing={isEditing}
-                        range={CONFIG_RANGES.timeout_seconds}
-                        error={validationErrors.timeout_seconds}
-                        onChange={(v) => updateFormField('timeout_seconds', v)}
-                    />
+                    {/* Include Thoughts - checkbox full-width */}
+                    <div className="mt-4">
+                        <label className="block text-sm font-medium text-zinc-300 mb-1">
+                            {CONFIG_LABELS.include_thoughts}
+                        </label>
+                        <p className="text-xs text-zinc-500 mb-2">
+                            {CONFIG_DESCRIPTIONS.include_thoughts}
+                        </p>
+                        {isEditing ? (
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={formData.agentic_config?.include_thoughts ?? true}
+                                    onChange={(e) => updateFormField('agentic_config.include_thoughts', e.target.checked)}
+                                    className="w-4 h-4 rounded border-[#333] bg-[#1A1A1A] text-blue-600 focus:ring-blue-500"
+                                />
+                                <span className="text-sm text-zinc-400">Incluir thoughts no streaming</span>
+                            </label>
+                        ) : (
+                            <div className="px-3 py-2 bg-[#1A1A1A] border border-[#333] rounded-lg text-sm text-white">
+                                {config.agentic_config?.include_thoughts ?? true ? 'Habilitado' : 'Desabilitado'}
+                            </div>
+                        )}
+                    </div>
+                </div>
 
-                    {/* Max History Length */}
-                    <ParameterField
-                        label={CONFIG_LABELS.max_history_length}
-                        description={CONFIG_DESCRIPTIONS.max_history_length}
-                        value={isEditing ? formData.max_history_length : config.max_history_length}
-                        isEditing={isEditing}
-                        range={CONFIG_RANGES.max_history_length}
-                        error={validationErrors.max_history_length}
-                        onChange={(v) => updateFormField('max_history_length', v)}
-                    />
+                {/* Parâmetros RAG, Timeout e Histórico */}
+                <div className="border-t border-[#333] pt-4 mt-4">
+                    <h4 className="text-sm font-medium text-zinc-400 mb-3">Parâmetros de RAG e Contexto</h4>
+                    <div className="grid grid-cols-3 gap-4">
+                        {/* RAG Top-K */}
+                        <ParameterField
+                            label={CONFIG_LABELS.rag_retrieval_top_k}
+                            description={CONFIG_DESCRIPTIONS.rag_retrieval_top_k}
+                            value={isEditing ? formData.rag_retrieval_top_k : config.rag_retrieval_top_k}
+                            isEditing={isEditing}
+                            range={CONFIG_RANGES.rag_retrieval_top_k}
+                            error={validationErrors.rag_retrieval_top_k}
+                            onChange={(v) => updateFormField('rag_retrieval_top_k', v)}
+                        />
+
+                        {/* Timeout */}
+                        <ParameterField
+                            label={CONFIG_LABELS.timeout_seconds}
+                            description={CONFIG_DESCRIPTIONS.timeout_seconds}
+                            value={isEditing ? formData.timeout_seconds : config.timeout_seconds}
+                            isEditing={isEditing}
+                            range={CONFIG_RANGES.timeout_seconds}
+                            error={validationErrors.timeout_seconds}
+                            onChange={(v) => updateFormField('timeout_seconds', v)}
+                        />
+
+                        {/* Max History Length */}
+                        <ParameterField
+                            label={CONFIG_LABELS.max_history_length}
+                            description={CONFIG_DESCRIPTIONS.max_history_length}
+                            value={isEditing ? formData.max_history_length : config.max_history_length}
+                            isEditing={isEditing}
+                            range={CONFIG_RANGES.max_history_length}
+                            error={validationErrors.max_history_length}
+                            onChange={(v) => updateFormField('max_history_length', v)}
+                        />
+                    </div>
+
+                    {/* Enable Google Search - checkbox full-width */}
+                    <div className="mt-4">
+                        <label className="block text-sm font-medium text-zinc-300 mb-1">
+                            {CONFIG_LABELS.enable_google_search}
+                        </label>
+                        <p className="text-xs text-zinc-500 mb-2">
+                            {CONFIG_DESCRIPTIONS.enable_google_search}
+                        </p>
+                        {isEditing ? (
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={formData.agentic_config?.enable_google_search ?? false}
+                                    onChange={(e) => updateFormField('agentic_config.enable_google_search', e.target.checked)}
+                                    className="w-4 h-4 rounded border-[#333] bg-[#1A1A1A] text-blue-600 focus:ring-blue-500"
+                                />
+                                <span className="text-sm text-zinc-400">Usar Google Search além do RAG</span>
+                            </label>
+                        ) : (
+                            <div className="px-3 py-2 bg-[#1A1A1A] border border-[#333] rounded-lg text-sm text-white">
+                                {config.agentic_config?.enable_google_search ?? false ? 'Habilitado' : 'Desabilitado'}
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 {/* Configuração Extra (apenas visualização se existir) */}

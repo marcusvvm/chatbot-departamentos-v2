@@ -70,8 +70,12 @@ export interface CorpusConfigUpdate {
   generation_config?: GenerationConfig
   rag_retrieval_top_k?: number
   timeout_seconds?: number
-  thinking_budget?: number
   max_history_length?: number
+  agentic_config?: {
+    thinking_level?: "LOW" | "HIGH"
+    include_thoughts?: boolean
+    enable_google_search?: boolean
+  }
 }
 
 /**
@@ -83,8 +87,12 @@ export interface CorpusConfig {
   generation_config: GenerationConfig
   rag_retrieval_top_k: number
   timeout_seconds: number
-  thinking_budget: number
   max_history_length: number
+  agentic_config: {
+    thinking_level: "LOW" | "HIGH"
+    include_thoughts: boolean
+    enable_google_search: boolean
+  }
   formatting_rules: string
   grounding_rules: string
   safety_settings: Record<string, unknown>
@@ -107,8 +115,12 @@ export interface GlobalConfigDefaults {
   generation_config: GenerationConfig
   rag_retrieval_top_k: number
   timeout_seconds: number
-  thinking_budget: number
   max_history_length: number
+  agentic_config: {
+    thinking_level: "LOW" | "HIGH"
+    include_thoughts: boolean
+    enable_google_search: boolean
+  }
   default_persona: string
 }
 
