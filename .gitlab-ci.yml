@@ -38,7 +38,6 @@ implanta-app:
     - echo "CI_MERGE_REQUEST_SOURCE_BRANCH_NAME= $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
     # Print variáveis
     - echo "BRANCH_VAR= $BRANCH_VAR"
-    #- cd /var/www/html/repositorios
     - cd /var/www/html
     # Verificar se o diretório com o nome do projeto existe
     - |
@@ -55,7 +54,7 @@ implanta-app:
           echo "Diretório não existe..."
           git clone -b $BRANCH_VAR --single-branch $GIT_REMOTE $CI_PROJECT_NAME
       fi
-- |
+    - |
       if [ "$DEPLOY_VAR" == "homologacao" ]; then
         # Copiar código para dentro do container
         echo "Copiando código para dentro do container..."
@@ -70,11 +69,11 @@ implanta-app:
       else
         echo "A variável DEPLOY_VAR não está definida como homologacao. Nada será feito."
       fi
-after_script:
-  # Executa após script de atualização do projeto
-  - |
-    if [ "$DEPLOY_VAR" == "producao" ]; then
-      if [ -d "$PROJETO_DIR" ]; then
+  after_script:
+    # Executa após script de atualização do projeto
+    - |
+      if [ "$DEPLOY_VAR" == "producao" ]; then
+        if [ -d "$PROJETO_DIR" ]; then
           echo "O diretório $PROJETO_DIR existe"
           cd "$PROJETO_DIR"
 
@@ -93,21 +92,20 @@ after_script:
           echo "Detalhes do npm:"
           ls -lh $(which npm)
 
-            echo "Iniciando o npm install"
-            npm install
-            echo "Finalizando o npm install"
+          echo "Iniciando o npm install"
+          npm install
+          echo "Finalizando o npm install"
 
-            echo "Iniciando o build"
-            npm run build
-            echo "Finalizando o build"
+          echo "Iniciando o build"
+          npm run build
+          echo "Finalizando o build"
 
-            # Ajusta as permissões do diretório .next
-            echo "Ajustando permissões para o diretório .next/"
-            chown -R gitlab-runner:gitlab-runner .next/
-            chmod -R 775 .next/
-            echo "Permissões ajustadas com sucesso"
-            
+          # Ajusta as permissões do diretório .next
+          echo "Ajustando permissões para o diretório .next/"
+          chown -R gitlab-runner:gitlab-runner .next/
+          chmod -R 775 .next/
+          echo "Permissões ajustadas com sucesso"
         else
-            echo "Diretório $PROJETO_DIR não existe para o build..."
+          echo "Diretório $PROJETO_DIR não existe para o build..."
         fi
-    fi
+      fi
