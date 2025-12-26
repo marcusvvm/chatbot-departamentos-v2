@@ -24,6 +24,8 @@ import {
   Trash,
   Bot,
   Edit,
+  Lock,
+  Code,
 } from "lucide-react"
 
 export { FileText, FileCode, FileImage }
@@ -54,5 +56,6 @@ export const Icons = {
   Check,
   Trash,
   Edit,
+  Lock,
+  Code,
 }
-

@@ -40,7 +40,6 @@ export function ConfigImportExport({
         // Extrair apenas campos editáveis (não incluir campos fixos)
         const exportData: CorpusConfigUpdate = {
             system_instruction: currentConfig.system_instruction,
-            model_name: currentConfig.model_name,
             generation_config: {
                 temperature: currentConfig.generation_config?.temperature,
                 top_p: currentConfig.generation_config?.top_p,
@@ -50,12 +49,8 @@ export function ConfigImportExport({
             },
             rag_retrieval_top_k: currentConfig.rag_retrieval_top_k,
             timeout_seconds: currentConfig.timeout_seconds,
+            thinking_budget: currentConfig.thinking_budget,
             max_history_length: currentConfig.max_history_length,
-            agentic_config: {
-                thinking_level: currentConfig.agentic_config?.thinking_level,
-                include_thoughts: currentConfig.agentic_config?.include_thoughts,
-                enable_google_search: currentConfig.agentic_config?.enable_google_search,
-            },
         }
 
         // Criar arquivo JSON
@@ -153,7 +148,7 @@ export function ConfigImportExport({
                             : "bg-zinc-700 text-white hover:bg-zinc-600 cursor-pointer"
                     )}
                 >
-                    <Icons.ArrowLeft className="h-4 w-4 rotate-90" />
+                    <Icons.ArrowLeft className="h-4 w-4 -rotate-90" />
                     Exportar
                 </button>
 
@@ -166,7 +161,7 @@ export function ConfigImportExport({
                             : "bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                     )}
                 >
-                    <Icons.ArrowLeft className="h-4 w-4 -rotate-90" />
+                    <Icons.ArrowLeft className="h-4 w-4 rotate-90" />
                     Importar
                     <input
                         ref={fileInputRef}

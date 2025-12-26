@@ -1,4 +1,17 @@
-import { Corpus, RagFile, ChatMessage, GlobalConfigResponse, CorpusConfigResponse, CorpusConfigUpdate } from './types';
+import {
+    Corpus,
+    RagFile,
+    ChatMessage,
+    GlobalConfigResponse,
+    CorpusConfigResponse,
+    CorpusConfigUpdate,
+    PresetsListResponse,
+    Preset,
+    PresetCreateRequest,
+    PresetUpdateRequest,
+    PresetMutationResponse,
+    ApplyPresetResponse
+} from './types';
 
 class ApiClient {
     constructor() { }
@@ -163,6 +176,62 @@ class ApiClient {
     async deleteCorpusConfig(corpusId: string): Promise<{ message: string; corpus_id: string }> {
         return this.request(`/config/corpus/${corpusId}`, {
             method: 'DELETE',
+        });
+    }
+
+    // --- Presets ---
+
+    /**
+     * Lista todos os presets disponíveis (core + customizados)
+     */
+    async getPresets(): Promise<PresetsListResponse> {
+        return this.request<PresetsListResponse>('/config/presets');
+    }
+
+    /**
+     * Obtém configuração completa de um preset
+     */
+    async getPreset(presetId: string): Promise<Preset> {
+        return this.request<Preset>(`/config/presets/${presetId}`);
+    }
+
+    /**
+     * Cria um preset customizado
+     */
+    async createPreset(preset: PresetCreateRequest): Promise<PresetMutationResponse> {
+        return this.request<PresetMutationResponse>('/config/presets', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(preset),
+        });
+    }
+
+    /**
+     * Atualiza um preset customizado existente
+     */
+    async updatePreset(presetId: string, data: PresetUpdateRequest): Promise<PresetMutationResponse> {
+        return this.request<PresetMutationResponse>(`/config/presets/${presetId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+        });
+    }
+
+    /**
+     * Remove um preset customizado
+     */
+    async deletePreset(presetId: string): Promise<{ message: string }> {
+        return this.request<{ message: string }>(`/config/presets/${presetId}`, {
+            method: 'DELETE',
+        });
+    }
+
+    /**
+     * Aplica um preset a um corpus
+     */
+    async applyPreset(corpusId: string, presetId: string): Promise<ApplyPresetResponse> {
+        return this.request<ApplyPresetResponse>(`/config/corpus/${corpusId}/apply-preset/${presetId}`, {
+            method: 'POST',
         });
     }
 }

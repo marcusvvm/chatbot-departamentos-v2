@@ -70,12 +70,8 @@ export interface CorpusConfigUpdate {
   generation_config?: GenerationConfig
   rag_retrieval_top_k?: number
   timeout_seconds?: number
+  thinking_budget?: number
   max_history_length?: number
-  agentic_config?: {
-    thinking_level?: "LOW" | "HIGH"
-    include_thoughts?: boolean
-    enable_google_search?: boolean
-  }
 }
 
 /**
@@ -87,12 +83,8 @@ export interface CorpusConfig {
   generation_config: GenerationConfig
   rag_retrieval_top_k: number
   timeout_seconds: number
+  thinking_budget: number
   max_history_length: number
-  agentic_config: {
-    thinking_level: "LOW" | "HIGH"
-    include_thoughts: boolean
-    enable_google_search: boolean
-  }
   formatting_rules: string
   grounding_rules: string
   safety_settings: Record<string, unknown>
@@ -115,12 +107,8 @@ export interface GlobalConfigDefaults {
   generation_config: GenerationConfig
   rag_retrieval_top_k: number
   timeout_seconds: number
+  thinking_budget: number
   max_history_length: number
-  agentic_config: {
-    thinking_level: "LOW" | "HIGH"
-    include_thoughts: boolean
-    enable_google_search: boolean
-  }
   default_persona: string
 }
 
@@ -133,3 +121,88 @@ export interface GlobalConfigResponse {
   grounding_rules: string
 }
 
+// ============================================
+// Preset Types (Sistema de Presets)
+// ============================================
+
+/**
+ * Resumo de preset para listagem (GET /config/presets)
+ */
+export interface PresetSummary {
+  id: string
+  name: string
+  description: string
+  model_name: string
+  is_core: boolean
+}
+
+/**
+ * GenerationConfig com passthrough para suportar parâmetros futuros
+ */
+export interface PresetGenerationConfig {
+  temperature?: number
+  top_p?: number
+  top_k?: number
+  max_output_tokens?: number
+  thinking_budget?: number       // Gemini 2.5
+  thinking_level?: string        // Gemini 3
+  [key: string]: unknown         // Passthrough para novos parâmetros
+}
+
+/**
+ * Preset completo (GET /config/presets/{id})
+ */
+export interface Preset extends PresetSummary {
+  generation_config: PresetGenerationConfig
+  rag_retrieval_top_k: number
+  max_history_length: number
+}
+
+/**
+ * Request para criar preset (POST /config/presets)
+ */
+export interface PresetCreateRequest {
+  id: string
+  name?: string
+  description?: string
+  model_name?: string
+  generation_config?: PresetGenerationConfig
+  rag_retrieval_top_k?: number
+  max_history_length?: number
+}
+
+/**
+ * Request para atualizar preset (PUT /config/presets/{id})
+ */
+export interface PresetUpdateRequest {
+  name?: string
+  description?: string
+  model_name?: string
+  generation_config?: PresetGenerationConfig
+  rag_retrieval_top_k?: number
+  max_history_length?: number
+}
+
+/**
+ * Response da lista de presets (GET /config/presets)
+ */
+export interface PresetsListResponse {
+  presets: PresetSummary[]
+}
+
+/**
+ * Response de criação/atualização de preset
+ */
+export interface PresetMutationResponse {
+  message: string
+  preset: Preset
+}
+
+/**
+ * Response de aplicação de preset a corpus
+ */
+export interface ApplyPresetResponse {
+  message: string
+  corpus_id: string
+  preset_id: string
+}

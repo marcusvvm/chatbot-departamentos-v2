@@ -98,6 +98,17 @@ export function validateConfigUpdate(config: CorpusConfigUpdate): ValidationResu
         }
     }
 
+    // Validar thinking_budget
+    if (config.thinking_budget !== undefined) {
+        if (config.thinking_budget < CONFIG_RANGES.thinking_budget.min ||
+            config.thinking_budget > CONFIG_RANGES.thinking_budget.max) {
+            errors.push({
+                field: 'thinking_budget',
+                message: `Deve estar entre ${CONFIG_RANGES.thinking_budget.min.toLocaleString()} e ${CONFIG_RANGES.thinking_budget.max.toLocaleString()}`
+            })
+        }
+    }
+
     // Validar max_history_length
     if (config.max_history_length !== undefined) {
         if (config.max_history_length < CONFIG_RANGES.max_history_length.min ||
@@ -107,22 +118,6 @@ export function validateConfigUpdate(config: CorpusConfigUpdate): ValidationResu
                 message: `Deve estar entre ${CONFIG_RANGES.max_history_length.min} e ${CONFIG_RANGES.max_history_length.max}`
             })
         }
-    }
-
-    // Validar agentic_config
-    if (config.agentic_config) {
-        const ac = config.agentic_config
-
-        if (ac.thinking_level !== undefined) {
-            if (!['LOW', 'HIGH'].includes(ac.thinking_level)) {
-                errors.push({
-                    field: 'thinking_level',
-                    message: 'Deve ser "LOW" ou "HIGH"'
-                })
-            }
-        }
-
-        // include_thoughts e enable_google_search são boolean - TypeScript valida tipo
     }
 
     return {
