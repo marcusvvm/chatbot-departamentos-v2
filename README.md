@@ -1,248 +1,190 @@
-# CREA-GO BIA - Interface de Chat Corporativo
+# CREA-GO BIA - Frontend
 
-![Status](https://img.shields.io/badge/Status-Em_Desenvolvimento-yellow)
-![Next.js](https://img.shields.io/badge/Next.js-14.0-black)
-![React](https://img.shields.io/badge/React-18.0-blue)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue)
-
-O **CREA-GO BIA** (Business Intelligence Assistant) é uma interface moderna de chat corporativo desenvolvida para interagir com sistemas de Inteligência Artificial baseados em RAG (Retrieval-Augmented Generation). O projeto foca em oferecer uma experiência de usuário fluida, responsiva e intuitiva para a gestão de conhecimento e interação com modelos de linguagem.
+Interface de chat corporativo para o assistente de inteligência artificial do CREA-GO.
 
 ---
 
-## 🚀 Tecnologias e Stack
+## Início Rápido
 
-O projeto foi construído utilizando as tecnologias mais recentes do ecossistema React:
+Siga estes passos para configurar o ambiente de desenvolvimento.
 
-*   **Framework:** [Next.js 14](https://nextjs.org/) (App Router)
-*   **Linguagem:** [TypeScript](https://www.typescriptlang.org/) para tipagem estática robusta.
-*   **Estilização:** [Tailwind CSS](https://tailwindcss.com/) para design system utilitário.
-*   **Componentes UI:** [Shadcn/UI](https://ui.shadcn.com/) (baseado em Radix UI) para componentes acessíveis e customizáveis.
-*   **Ícones:** [Lucide React](https://lucide.dev/).
-*   **Gerenciamento de Estado:** React Hooks (`useState`, `useEffect`, `useRef`).
+### 1. Pré-requisitos
 
----
+Antes de começar, certifique-se de ter instalado:
 
-## 🏗️ Arquitetura do Projeto
+- **Node.js 18+** (recomendado: versão LTS)
+- **NPM 9+** (vem junto com o Node.js)
+- **Git** para clonar o repositório
 
-A estrutura de pastas segue o padrão do Next.js App Router, priorizando a separação de responsabilidades:
+Verifique as versões instaladas:
 
-```
-/
-├── app/                 # Rotas e Layouts (App Router)
-│   ├── page.tsx         # Controller principal da aplicação
-│   ├── layout.tsx       # Definições globais (Fontes, Metadata, Favicon)
-│   └── globals.css      # Estilos globais e variáveis CSS
-│
-├── components/          # Componentes Reutilizáveis
-│   ├── login-screen.tsx # Tela de Login (Sistema de Permissões)
-│   ├── main-area.tsx    # Core do Chat (Histórico, Input, Geração)
-│   ├── sidebar.tsx      # Navegação e Seleção de Departamentos
-│   ├── settings-modal.tsx # Gestão de Arquivos e Departamentos (CRUD)
-│   ├── message-bubble.tsx # Renderização de mensagens (User/AI)
-│   └── ui/              # Componentes atômicos (Button, Input, Dialog...)
-│
-├── lib/                 # Lógica de Negócio e Utilitários
-│   ├── api-client.ts    # Camada de abstração para comunicação com API
-│   ├── auth-config.ts   # Credenciais e validação de sessão (temporário)
-│   ├── permissions/     # Sistema de permissões (temporário)
-│   ├── types.ts         # Definições de Tipos (Interfaces)
-│   └── utils.ts         # Helpers (cn, formatters)
-│
-├── docs/                # Documentação do Projeto
-│   ├── MANUAL_DO_DESENVOLVEDOR.md # Guia para novos devs
-│   └── API_CONTRACT.md # Contrato da API
-│   └── TESTING.md # Testes e Validação
-│
-├── scripts/             # Scripts de Validação e Testes
-│   └── validate_system.ts # Validação integral (CRUD + Chat)
-│
-└── public/              # Assets estáticos
-    └── crea-icone.ico   # Favicon e logo
+```bash
+node --version  # Deve mostrar v18.x.x ou superior
+npm --version   # Deve mostrar 9.x.x ou superior
 ```
 
----
+### 2. Clonar o Repositório
 
-## 🧩 Componentes Principais
+```bash
+git clone https://github.com/seu-usuario/crea-bia-frontend.git
+cd crea-bia-frontend
+```
 
-### 1. MainArea (`components/main-area.tsx`)
-O coração da aplicação. Gerencia:
-*   **Estado do Chat:** Histórico de mensagens, status de geração (`isGenerating`), e abortamento de requisições (`AbortController`).
-*   **Interação:** Input de texto com auto-resize e envio.
-*   **Ciclo de Vida:** Limpeza automática de contexto ao trocar de departamento (Feature implementada para garantir consistência).
+### 3. Instalar Dependências
 
-### 2. Sidebar (`components/sidebar.tsx`)
-Responsável pela navegação e contexto:
-*   Lista os departamentos disponíveis.
-*   Permite colapso para modo "Zen".
-*   Atalhos rápidos para configurações.
-
-### 3. SettingsModal (`components/settings-modal.tsx`)
-O painel administrativo do usuário:
-*   **Gestão de Arquivos:** Upload (Drag & Drop) e Exclusão de documentos do RAG.
-*   **Gestão de Departamentos:** Criação e edição de contextos de conhecimento.
-*   **Feedback Visual:** Toasts e indicadores de progresso.
-
----
-
-## 🔌 Integração com API (`lib/api-client.ts`)
-
-A comunicação com o Backend (Python/FastAPI) é centralizada na classe `ApiClient`.
-
-*   **Base URL:** Configurável via variável de ambiente `NEXT_PUBLIC_API_BASE_URL`.
-*   **Métodos:**
-    *   `getDepartments()`: Lista contextos disponíveis.
-    *   `chat()`: Envia prompt + histórico e recebe resposta.
-    *   `uploadFile()`: Envio de arquivos multipart/form-data.
-    *   `deleteFile()`: Remoção de documentos.
-
----
-
-## 🛠️ Configuração e Execução
-
-### Pré-requisitos
-*   Node.js 18+
-*   NPM ou Yarn
-
-### Instalação
 ```bash
 npm install
 ```
 
-### Variáveis de Ambiente
-Crie um arquivo `.env.local` na raiz:
+Este comando instalará todas as dependências listadas no `package.json`.
+
+### 4. Configurar Variáveis de Ambiente
+
+O projeto precisa de um arquivo `.env.local` para funcionar. Crie-o a partir do template:
+
+```bash
+cp .env.example .env.local
+```
+
+Edite o arquivo `.env.local` e configure:
+
 ```env
-# Desenvolvimento Local
+# URL da API Backend (ajuste conforme seu ambiente)
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1
 
-# Produção / Rede Interna (Exemplo)
-# NEXT_PUBLIC_API_BASE_URL=http://10.150.153.91:8000/api/v1
+# Token JWT (solicite ao administrador ou gere via backend)
+NEXT_PUBLIC_API_TOKEN=seu_token_jwt_aqui
 ```
 
-### Rodando em Desenvolvimento
+> ⚠️ **Importante:** O arquivo `.env.local` contém dados sensíveis. Nunca o versione no Git.
+
+### 5. Executar em Desenvolvimento
+
 ```bash
 npm run dev
-# Acessível em http://localhost:3000
 ```
 
-### Parando o Servidor
-Se o servidor continuar rodando em background ou você não puder usar `Ctrl+C`:
+Acesse: **http://localhost:3000**
 
-```bash
-# Encontrar o processo na porta 3000
-lsof -ti:3000
+O servidor possui hot-reload - alterações no código são refletidas automaticamente.
 
-# Matar o processo
-kill -9 $(lsof -ti:3000)
+### 6. Build para Produção
 
-# Ou em um único comando
-npx kill-port 3000
-```
+Para gerar a versão otimizada:
 
-### Build e Produção
-Para gerar a versão otimizada e servir na rede:
 ```bash
 npm run build
 npm start -- -H 0.0.0.0
-# Acessível em http://SEU_IP:3000
 ```
+
+O servidor estará acessível em `http://SEU_IP:3000`.
+
 ---
 
-## 📚 Documentação
+## Comandos Úteis
 
-Este projeto possui documentação completa para finalidades:
+| Comando              | Descrição                          |
+| -------------------- | ---------------------------------- |
+| `npm run dev`        | Inicia servidor de desenvolvimento |
+| `npm run build`      | Gera build de produção             |
+| `npm start`          | Inicia servidor de produção        |
+| `npm run type-check` | Verifica tipos TypeScript          |
+| `npm run lint`       | Executa linter                     |
 
-#### 📖 [Manual do Desenvolvedor](docs/MANUAL_DO_DESENVOLVEDOR.md)
+### Liberar Porta 3000
 
-**Conteúdo:**
-- Introdução ao projeto e status atual
-- Arquitetura e decisões técnicas justificadas
-- Integração detalhada com API Python (cada endpoint documentado)
-- Sistema de permissões temporário (com instruções de remoção)
-- Guia operacional (setup, dev, produção)
+Se a porta 3000 estiver ocupada:
+
+```bash
+npx kill-port 3000
+```
+
+---
+
+## Estrutura do Projeto
+
+```
+crea-bia-frontend/
+├── app/                    # Rotas e layouts (Next.js App Router)
+│   ├── page.tsx            # Página principal (controller)
+│   ├── layout.tsx          # Layout global (fontes, metadata)
+│   └── globals.css         # Estilos globais
+│
+├── components/             # Componentes React
+│   ├── main-area.tsx       # Área de chat (histórico, input)
+│   ├── sidebar.tsx         # Barra lateral (navegação)
+│   ├── settings-modal.tsx  # Modal de configurações
+│   ├── login-screen.tsx    # Tela de login
+│   ├── config/             # Componentes de configuração
+│   └── ui/                 # Componentes atômicos (buttons, inputs)
+│
+├── hooks/                  # Custom React Hooks
+│   ├── use-presets.ts      # Gerenciamento de presets
+│   ├── use-corpus-config.ts # Configuração por departamento
+│   └── use-global-config.ts # Configuração global
+│
+├── lib/                    # Lógica de negócio
+│   ├── api-client.ts       # Cliente HTTP para API backend
+│   ├── types.ts            # Definições de tipos TypeScript
+│   ├── auth-config.ts      # Autenticação (temporária)
+│   ├── permissions/        # Sistema de permissões
+│   └── config/             # Constantes e validadores
+│
+├── docs/                   # Documentação
+│   └── MANUAL_DO_DESENVOLVEDOR.md
+│
+├── public/                 # Assets estáticos
+├── .env.example            # Template de variáveis de ambiente
+└── package.json            # Dependências e scripts
+```
+
+---
+
+## Stack Tecnológico
+
+| Categoria   | Tecnologia           | Versão |
+| ----------- | -------------------- | ------ |
+| Framework   | Next.js (App Router) | 16.x   |
+| Linguagem   | TypeScript           | 5.x    |
+| Estilização | Tailwind CSS         | 4.x    |
+| Componentes | Shadcn/UI            | -      |
+| Ícones      | Lucide React         | -      |
+| Estado      | React Hooks          | -      |
+
+---
+
+## Funcionalidades
+
+- **Chat com IA:** Interface similar ao ChatGPT com suporte a Markdown
+- **Gestão de Departamentos:** Cada departamento é um contexto isolado (Corpus RAG)
+- **Gestão de Documentos:** Upload e exclusão de PDFs, TXT, DOCX e MD
+- **Sistema de Presets:** Configurações pré-definidas de comportamento da IA
+- **Customização:** Ajuste fino de parâmetros de geração
+- **Expert Mode:** Edição direta de JSON para usuários avançados
+
+---
+
+## Documentação Adicional
+
+### [Manual do Desenvolvedor](docs/MANUAL_DO_DESENVOLVEDOR.md)
+
+Documentação técnica detalhada:
+
+- Arquitetura e decisões de design
+- Integração com API backend
+- Sistema de permissões e credenciais
+- Sistema de configuração (presets, customização, expert mode)
 - Troubleshooting e FAQ
 
 ---
 
-#### 🧪 [Testes e Validação](docs/TESTING.md)
+## Contribuição
 
-**Conteúdo:**
-- Type checking com TypeScript (`npm run type-check`)
-- Script de validação integral contra API real (`validate_system.ts`)
-- Testes manuais recomendados
-- Roadmap de testes automatizados (Jest, Playwright)
-
----
-
-#### 🔌 [Contrato da API](docs/API_CONTRACT.md)
-
-**Conteúdo:**
-- Documentação completa da API Python/FastAPI
-- Todos os endpoints com exemplos de requisição/resposta
-- Estrutura de dados e modelos
-- Códigos HTTP e tratamento de erros
-- Limitações e considerações técnicas
-- Análise crítica de design decisions
+1. Crie uma branch a partir de `main`
+2. Faça suas alterações
+3. Execute `npm run type-check` e `npm run lint`
+4. Abra um Pull Request
 
 ---
 
-## 🔐 Sistema de Permissões (Temporário)
-
-O projeto possui um sistema de autenticação simplificado para controle de acesso durante o MVP/Homologação. **Este sistema é temporário** e será substituído por autenticação backend no futuro.
-
-### Credenciais
-
-| Perfil            | Login           | Senha             | Permissões                 |
-| :---------------- | :-------------- | :---------------- | :------------------------- |
-| **Administrador** | `administrador` | `biacreago#2025`  | Acesso Total               |
-| **Colaborador**   | `colaborador`   | `usercreago#2025` | Apenas Chat e Visualização |
-
-### Arquivos Relacionados
-
-- `lib/auth-config.ts` - Credenciais e validação de sessão
-- `lib/permissions/rules.ts` - Matriz de permissões
-- `components/login-screen.tsx` - Interface de login
-- `app/page.tsx` - Auth Guard (linhas 15-50, 258-261)
-- `components/sidebar.tsx` - Restrições de UI (props `permissions`, `onLogout`)
-- `components/settings-modal.tsx` - Restrições de UI (prop `permissions`)
-
-### Como Remover (Migração para Backend)
-
-Quando implementar autenticação real via backend:
-
-1. **Remover Auth Guard** em `app/page.tsx`:
-   ```typescript
-   // Deletar linhas de import:
-   // import { LoginScreen } from "@/components/login-screen"
-   // import { validateCredentials, isSessionValid, type UserProfile } from "@/lib/auth-config"
-   // import { getPermissions, type Permissions } from "@/lib/permissions/rules"
-   
-   // Deletar estados:
-   // const [user, setUser] = useState<UserProfile | null>(null)
-   // const [permissions, setPermissions] = useState<Permissions | null>(null)
-   
-   // Deletar useEffect de session check (linhas ~33-48)
-   // Deletar funções handleLogin e handleLogout (linhas ~98-117)
-   
-   // Deletar renderização condicional:
-   // if (!user) { return <LoginScreen onLogin={handleLogin} /> }
-   ```
-
-2. **Remover Props de Permissões**:
-   - Em `Sidebar`: remover props `permissions` e `onLogout`
-   - Em `SettingsModal`: remover prop `permissions`
-   - Remover condicionais `{permissions.files.upload && ...}` nos componentes
-
-3. **Deletar Arquivos**:
-   ```bash
-   rm -rf lib/auth-config.ts
-   rm -rf lib/permissions/
-   rm -rf components/login-screen.tsx
-   ```
-
-4. **Implementar Autenticação Real**:
-   - Integrar NextAuth.js ou similar
-   - Criar rotas de API para login/logout
-   - Adicionar middleware para proteção de rotas
-   - Validar permissões no backend
-
----
+**Desenvolvido por Marcus Vinicius - CREA-GO**

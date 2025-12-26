@@ -1,6 +1,6 @@
 /**
  * ExpertJsonEditor - Componente Nível 3 de configuração
- * Editor Monaco com syntax highlighting, templates rápidos e validação JSON
+ * Editor Monaco com syntax highlighting, templates dinâmicos e validação JSON
  * Para ~2% dos usuários técnicos que querem controle total
  */
 
@@ -10,7 +10,7 @@ import React, { useState, useCallback, useEffect } from 'react'
 import Editor from '@monaco-editor/react'
 import { Icons } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
-import type { GenerationConfig } from '@/lib/types'
+import type { GenerationConfig, PresetSummary, Preset } from '@/lib/types'
 
 interface ExpertJsonEditorProps {
     currentConfig: {
@@ -20,53 +20,16 @@ interface ExpertJsonEditorProps {
     onSave: (generationConfig: Record<string, unknown>) => void
     onBack: () => void
     isEditing: boolean
-}
-
-// Templates baseados nos 4 presets core do backend
-// Ref: docs/FRONTEND_GUIDE.md linhas 73-78
-const TEMPLATES = {
-    'balanced': {
-        name: '⚖️ Equilibrado (Recomendado)',
-        description: 'Respostas precisas e rápidas. Bom para uso geral.',
-        config: {
-            temperature: 0.2,
-            max_output_tokens: 4096,
-            thinking_budget: 1024
-        }
-    },
-    'creative': {
-        name: '🎨 Criativo',
-        description: 'Respostas mais elaboradas. Melhor para explicações complexas.',
-        config: {
-            temperature: 0.5,
-            max_output_tokens: 8192,
-            thinking_budget: 2048
-        }
-    },
-    'precise': {
-        name: '🎯 Preciso',
-        description: 'Respostas concisas e factuais. Ideal para consultas rápidas.',
-        config: {
-            temperature: 0.1,
-            max_output_tokens: 2048
-            // Sem thinking_budget = usa flash sem thinking
-        }
-    },
-    'fast': {
-        name: '⚡ Rápido',
-        description: 'Otimizado para velocidade. Menor latência.',
-        config: {
-            temperature: 0.2,
-            max_output_tokens: 1024
-            // Sem thinking_budget = usa flash sem thinking
-        }
-    }
+    /** Presets disponíveis para usar como templates (carregados da API) */
+    availablePresets?: Preset[]
+    /** Flag de loading dos presets */
+    presetsLoading?: boolean
 }
 
 /**
  * Valida JSON e retorna resultado
  */
-function validateJson(jsonString: string): { valid: boolean; error?: string; parsed?: any } {
+function validateJson(jsonString: string): { valid: boolean; error?: string; parsed?: Record<string, unknown> } {
     try {
         const parsed = JSON.parse(jsonString)
         if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
@@ -79,11 +42,14 @@ function validateJson(jsonString: string): { valid: boolean; error?: string; par
     }
 }
 
+
 export function ExpertJsonEditor({
     currentConfig,
     onSave,
     onBack,
-    isEditing
+    isEditing,
+    availablePresets = [],
+    presetsLoading = false
 }: ExpertJsonEditorProps) {
     const [jsonContent, setJsonContent] = useState<string>(() => {
         return JSON.stringify(currentConfig.generation_config || {}, null, 2)
@@ -104,9 +70,8 @@ export function ExpertJsonEditor({
         }
     }, [])
 
-    const handleApplyTemplate = (templateKey: keyof typeof TEMPLATES) => {
-        const template = TEMPLATES[templateKey]
-        setJsonContent(JSON.stringify(template.config, null, 2))
+    const handleApplyTemplate = (preset: Preset) => {
+        setJsonContent(JSON.stringify(preset.generation_config, null, 2))
         setHasChanges(true)
     }
 
@@ -147,27 +112,36 @@ export function ExpertJsonEditor({
                 </button>
             </div>
 
-            {/* Templates rápidos */}
+            {/* Templates dinâmicos (carregados da API) */}
             <div className="space-y-2">
                 <span className="text-[10px] text-zinc-500 uppercase tracking-wider">Templates Rápidos</span>
-                <div className="flex flex-wrap gap-2">
-                    {Object.entries(TEMPLATES).map(([key, template]) => (
-                        <button
-                            key={key}
-                            onClick={() => handleApplyTemplate(key as keyof typeof TEMPLATES)}
-                            disabled={!isEditing}
-                            title={template.description}
-                            className={cn(
-                                "px-3 py-1.5 text-xs rounded-md border transition-colors",
-                                isEditing
-                                    ? "border-[#444] text-zinc-300 hover:border-blue-500 hover:text-blue-400 bg-[#1A1A1A]"
-                                    : "border-[#333] text-zinc-500 cursor-not-allowed bg-[#111]"
-                            )}
-                        >
-                            {template.name}
-                        </button>
-                    ))}
-                </div>
+                {presetsLoading ? (
+                    <div className="flex items-center gap-2 text-xs text-zinc-500">
+                        <Icons.Spinner className="h-3 w-3 animate-spin" />
+                        Carregando templates...
+                    </div>
+                ) : availablePresets.length === 0 ? (
+                    <p className="text-xs text-zinc-500">Nenhum preset disponível como template</p>
+                ) : (
+                    <div className="flex flex-wrap gap-2">
+                        {availablePresets.slice(0, 4).map((preset) => (
+                            <button
+                                key={preset.id}
+                                onClick={() => handleApplyTemplate(preset)}
+                                disabled={!isEditing}
+                                title={preset.description}
+                                className={cn(
+                                    "px-3 py-1.5 text-xs rounded-md border transition-colors",
+                                    isEditing
+                                        ? "border-[#444] text-zinc-300 hover:border-blue-500 hover:text-blue-400 bg-[#1A1A1A]"
+                                        : "border-[#333] text-zinc-500 cursor-not-allowed bg-[#111]"
+                                )}
+                            >
+                                {preset.name}
+                            </button>
+                        ))}
+                    </div>
+                )}
             </div>
 
             {/* Editor Monaco */}
@@ -262,5 +236,3 @@ export function ExpertJsonEditor({
         </div>
     )
 }
-
-export { TEMPLATES }

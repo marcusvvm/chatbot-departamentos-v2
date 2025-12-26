@@ -127,13 +127,14 @@ export interface GlobalConfigResponse {
 
 /**
  * Resumo de preset para listagem (GET /config/presets)
+ * Nota: is_core foi removido da API na v2.0.0 - todos presets são editáveis
  */
 export interface PresetSummary {
   id: string
   name: string
   description: string
   model_name: string
-  is_core: boolean
+  is_core?: boolean  // @deprecated - campo removido na API v2.0.0
 }
 
 /**

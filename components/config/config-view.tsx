@@ -20,9 +20,10 @@ import { CustomConfigForm } from './custom-config-form'
 import { ExpertJsonEditor } from './expert-json-editor'
 import { useCorpusConfig } from '@/hooks/use-corpus-config'
 import { useGlobalConfig } from '@/hooks/use-global-config'
+import { usePresets } from '@/hooks/use-presets'
 import { CONFIG_LABELS, CONFIG_DESCRIPTIONS, CONFIG_RANGES } from '@/lib/config/constants'
 import { validateConfigUpdate } from '@/lib/config/validators'
-import type { CorpusConfigUpdate, CorpusConfig } from '@/lib/types'
+import type { CorpusConfigUpdate, CorpusConfig, Preset } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
 type ConfigLevel = 'presets' | 'custom' | 'expert'
@@ -61,6 +62,16 @@ export function ConfigView({ corpusId, corpusName, onBack }: ConfigViewProps) {
         isLoading: globalLoading,
         error: globalError
     } = useGlobalConfig()
+
+    // Hook de presets para templates dinâmicos no Expert Mode
+    const {
+        presets: presetSummaries,
+        isLoading: presetsLoading,
+        getPresetDetails
+    } = usePresets()
+
+    // Estado para presets completos (com generation_config)
+    const [fullPresets, setFullPresets] = React.useState<Preset[]>([])
 
     // Estado de edição (para Nível 2)
     const [isEditing, setIsEditing] = useState(false)
@@ -106,6 +117,19 @@ export function ConfigView({ corpusId, corpusName, onBack }: ConfigViewProps) {
             return () => clearTimeout(timer)
         }
     }, [saveSuccess])
+
+    // Carregar detalhes completos dos presets quando entrar no Expert Mode
+    useEffect(() => {
+        if (configLevel === 'expert' && presetSummaries.length > 0 && fullPresets.length === 0) {
+            const loadFullPresets = async () => {
+                const details = await Promise.all(
+                    presetSummaries.map(p => getPresetDetails(p.id))
+                )
+                setFullPresets(details.filter((p): p is Preset => p !== null))
+            }
+            loadFullPresets()
+        }
+    }, [configLevel, presetSummaries, fullPresets.length, getPresetDetails])
 
     const handleSave = async () => {
         const validation = validateConfigUpdate(formData)
@@ -444,6 +468,8 @@ export function ConfigView({ corpusId, corpusName, onBack }: ConfigViewProps) {
                         }}
                         onBack={() => setConfigLevel('custom')}
                         isEditing={isEditing}
+                        availablePresets={fullPresets}
+                        presetsLoading={presetsLoading}
                     />
                 )}
 
@@ -494,10 +520,6 @@ function GlobalConfigReadOnly({ config, globalConfig }: { config: any; globalCon
             <ReadOnlyField
                 label={CONFIG_LABELS.max_output_tokens}
                 value={config.generation_config?.max_output_tokens?.toLocaleString()}
-            />
-            <ReadOnlyField
-                label={CONFIG_LABELS.thinking_budget}
-                value={config.thinking_budget?.toLocaleString()}
             />
             <ReadOnlyField
                 label={CONFIG_LABELS.max_history_length}

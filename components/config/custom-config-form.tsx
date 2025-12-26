@@ -473,65 +473,7 @@ export function CustomConfigForm({
                     rightLabel="Muitos docs"
                 />
 
-                {/* Thinking - condicional baseado no modelo */}
-                {(() => {
-                    const currentModel = isEditing ? (formData.model_name || config.model_name) : config.model_name
-                    const isGemini3 = currentModel.includes('3') || currentModel.includes('thinking')
-
-                    if (isGemini3) {
-                        // Gemini 3.x usa thinking_level (string)
-                        return (
-                            <div className="flex flex-col">
-                                <div className="flex items-center justify-between mb-1">
-                                    <label className="block text-sm font-medium text-zinc-300">
-                                        🧠 Nível de Raciocínio
-                                    </label>
-                                    <div className="flex items-center gap-2">
-                                        <Tooltip content="Controla a profundidade do raciocínio do modelo. Para Gemini 3+." />
-                                    </div>
-                                </div>
-                                {isEditing ? (
-                                    <div className="flex gap-2">
-                                        {['low', 'medium', 'high'].map((level) => (
-                                            <button
-                                                key={level}
-                                                type="button"
-                                                onClick={() => updateFormField('thinking_level', level)}
-                                                className={cn(
-                                                    "flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-all",
-                                                    (formData as any).thinking_level === level
-                                                        ? "bg-blue-600 text-white"
-                                                        : "bg-[#1A1A1A] border border-[#333] text-zinc-400 hover:border-blue-500"
-                                                )}
-                                            >
-                                                {level === 'low' ? '⚡ Rápido' : level === 'medium' ? '⚖️ Médio' : '🧠 Profundo'}
-                                            </button>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="px-3 py-2 bg-[#1A1A1A] border border-[#333] rounded-lg text-sm text-white">
-                                        {(config as any).thinking_level || 'medium'}
-                                    </div>
-                                )}
-                            </div>
-                        )
-                    }
-
-                    // Gemini 2.5 usa thinking_budget (número)
-                    return (
-                        <SliderField
-                            label={CONFIG_LABELS.thinking_budget}
-                            description={CONFIG_DESCRIPTIONS.thinking_budget}
-                            value={isEditing ? formData.thinking_budget : config.thinking_budget}
-                            isEditing={isEditing}
-                            range={CONFIG_RANGES.thinking_budget}
-                            error={validationErrors.thinking_budget}
-                            onChange={(v) => updateFormField('thinking_budget', v)}
-                            leftLabel="Rápido"
-                            rightLabel="Profundo"
-                        />
-                    )
-                })()}
+                {/* Thinking Budget removido da UI guiada - disponível apenas via Expert Mode ou Presets */}
 
                 <SliderField
                     label={CONFIG_LABELS.max_history_length}

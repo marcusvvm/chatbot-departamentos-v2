@@ -1,7 +1,7 @@
 /**
  * PresetSelector - Componente Nível 1 de configuração
  * Interface simples com cards de presets e radio buttons
- * Para 90% dos usuários que não precisam customizar parâmetros
+ * Todos os presets são editáveis (API v2.0.0)
  */
 
 'use client'
@@ -17,28 +17,8 @@ interface PresetSelectorProps {
     currentPresetId?: string | null
     onPresetApplied: () => void
     onCustomize: () => void
-}
-
-/**
- * Ícone de cadeado para presets core (read-only)
- */
-function CoreBadge() {
-    return (
-        <span className="text-zinc-500" title="Preset padrão (não editável)">
-            <Icons.Lock className="h-3.5 w-3.5" />
-        </span>
-    )
-}
-
-/**
- * Ícone de edição para presets customizados
- */
-function CustomBadge() {
-    return (
-        <span className="text-blue-400" title="Preset customizado">
-            <Icons.Edit className="h-3.5 w-3.5" />
-        </span>
-    )
+    onEditPreset?: (preset: PresetSummary) => void
+    onDeletePreset?: (presetId: string) => void
 }
 
 /**
@@ -59,62 +39,105 @@ function ModelBadge({ modelName }: { modelName: string }) {
 }
 
 /**
- * Card individual de preset
+ * Card individual de preset com opções de edição/exclusão
  */
 function PresetCard({
     preset,
     isSelected,
-    onSelect
+    onSelect,
+    onEdit,
+    onDelete
 }: {
     preset: PresetSummary
     isSelected: boolean
     onSelect: () => void
+    onEdit?: () => void
+    onDelete?: () => void
 }) {
+    const [showActions, setShowActions] = useState(false)
+
     return (
-        <button
-            onClick={onSelect}
+        <div
             className={cn(
-                "w-full p-4 rounded-lg border text-left transition-all duration-200",
+                "relative w-full p-4 rounded-lg border text-left transition-all duration-200",
                 "hover:border-blue-500/50 hover:bg-blue-500/5",
                 isSelected
                     ? "border-blue-500 bg-blue-500/10"
                     : "border-[#333] bg-[#1A1A1A]"
             )}
+            onMouseEnter={() => setShowActions(true)}
+            onMouseLeave={() => setShowActions(false)}
         >
-            <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                    {/* Radio button visual */}
-                    <div className={cn(
-                        "w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5",
-                        isSelected
-                            ? "border-blue-500 bg-blue-500"
-                            : "border-zinc-500"
-                    )}>
-                        {isSelected && (
-                            <div className="w-1.5 h-1.5 rounded-full bg-white" />
-                        )}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                        {/* Nome e badge */}
-                        <div className="flex items-center gap-2 mb-1">
-                            <span className="font-medium text-white text-sm">
-                                {preset.name}
-                            </span>
-                            {preset.is_core ? <CoreBadge /> : <CustomBadge />}
+            <button
+                onClick={onSelect}
+                className="w-full text-left"
+            >
+                <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                        {/* Radio button visual */}
+                        <div className={cn(
+                            "w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5",
+                            isSelected
+                                ? "border-blue-500 bg-blue-500"
+                                : "border-zinc-500"
+                        )}>
+                            {isSelected && (
+                                <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                            )}
                         </div>
 
-                        {/* Descrição */}
-                        <p className="text-xs text-zinc-400 line-clamp-2 mb-2">
-                            {preset.description}
-                        </p>
+                        <div className="flex-1 min-w-0">
+                            {/* Nome */}
+                            <div className="flex items-center gap-2 mb-1">
+                                <span className="font-medium text-white text-sm">
+                                    {preset.name}
+                                </span>
+                            </div>
 
-                        {/* Modelo */}
-                        <ModelBadge modelName={preset.model_name} />
+                            {/* Descrição */}
+                            <p className="text-xs text-zinc-400 line-clamp-2 mb-2">
+                                {preset.description}
+                            </p>
+
+                            {/* Modelo */}
+                            <ModelBadge modelName={preset.model_name} />
+                        </div>
                     </div>
                 </div>
-            </div>
-        </button>
+            </button>
+
+            {/* Ações (Edit/Delete) - aparecem no hover */}
+            {showActions && (onEdit || onDelete) && (
+                <div className="absolute top-2 right-2 flex items-center gap-1">
+                    {onEdit && (
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                onEdit()
+                            }}
+                            className="p-1.5 rounded-md text-zinc-400 hover:text-blue-400 hover:bg-blue-500/10 transition-colors"
+                            title="Editar preset"
+                        >
+                            <Icons.Edit className="h-3.5 w-3.5" />
+                        </button>
+                    )}
+                    {onDelete && (
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                if (window.confirm(`Excluir preset "${preset.name}"?`)) {
+                                    onDelete()
+                                }
+                            }}
+                            className="p-1.5 rounded-md text-zinc-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                            title="Excluir preset"
+                        >
+                            <Icons.Trash className="h-3.5 w-3.5" />
+                        </button>
+                    )}
+                </div>
+            )}
+        </div>
     )
 }
 
@@ -122,16 +145,14 @@ export function PresetSelector({
     corpusId,
     currentPresetId,
     onPresetApplied,
-    onCustomize
+    onCustomize,
+    onEditPreset,
+    onDeletePreset
 }: PresetSelectorProps) {
-    const { presets, isLoading, error, applyPreset } = usePresets()
+    const { presets, isLoading, error, applyPreset, deletePreset } = usePresets()
     const [selectedPresetId, setSelectedPresetId] = useState<string | null>(currentPresetId || null)
     const [isApplying, setIsApplying] = useState(false)
     const [applyError, setApplyError] = useState<string | null>(null)
-
-    // Separar presets core dos customizados
-    const corePresets = presets.filter(p => p.is_core)
-    const customPresets = presets.filter(p => !p.is_core)
 
     const handleApplyPreset = async () => {
         if (!selectedPresetId) return
@@ -148,6 +169,18 @@ export function PresetSelector({
         }
 
         setIsApplying(false)
+    }
+
+    const handleDeletePreset = async (presetId: string) => {
+        const success = await deletePreset(presetId)
+        if (success) {
+            // Se o preset deletado estava selecionado, limpar seleção
+            if (selectedPresetId === presetId) {
+                setSelectedPresetId(null)
+            }
+            // Callback opcional para o pai
+            onDeletePreset?.(presetId)
+        }
     }
 
     // Estado de loading
@@ -169,6 +202,22 @@ export function PresetSelector({
         )
     }
 
+    // Estado vazio
+    if (presets.length === 0) {
+        return (
+            <div className="flex flex-col items-center justify-center py-12 gap-3">
+                <Icons.FileText className="h-8 w-8 text-zinc-500" />
+                <p className="text-sm text-zinc-400">Nenhum preset disponível</p>
+                <button
+                    onClick={onCustomize}
+                    className="text-sm text-blue-400 hover:text-blue-300 transition-colors"
+                >
+                    Criar configuração customizada
+                </button>
+            </div>
+        )
+    }
+
     return (
         <div className="space-y-6">
             {/* Título da seção */}
@@ -181,39 +230,19 @@ export function PresetSelector({
                 </p>
             </div>
 
-            {/* Presets Core */}
+            {/* Lista unificada de presets */}
             <div className="space-y-2">
-                {corePresets.map(preset => (
+                {presets.map(preset => (
                     <PresetCard
                         key={preset.id}
                         preset={preset}
                         isSelected={selectedPresetId === preset.id}
                         onSelect={() => setSelectedPresetId(preset.id)}
+                        onEdit={onEditPreset ? () => onEditPreset(preset) : undefined}
+                        onDelete={() => handleDeletePreset(preset.id)}
                     />
                 ))}
             </div>
-
-            {/* Presets Customizados (se houver) */}
-            {customPresets.length > 0 && (
-                <div className="space-y-2">
-                    <div className="flex items-center gap-2 pt-2">
-                        <div className="flex-1 h-px bg-[#333]" />
-                        <span className="text-[10px] text-zinc-500 uppercase tracking-wider">
-                            Personalizados
-                        </span>
-                        <div className="flex-1 h-px bg-[#333]" />
-                    </div>
-
-                    {customPresets.map(preset => (
-                        <PresetCard
-                            key={preset.id}
-                            preset={preset}
-                            isSelected={selectedPresetId === preset.id}
-                            onSelect={() => setSelectedPresetId(preset.id)}
-                        />
-                    ))}
-                </div>
-            )}
 
             {/* Link para customização */}
             <div className="pt-2">
